@@ -35,7 +35,7 @@ export default function ActivityPage() {
 
   return (
     <>
-      <Header title="Activity" subtitle={`${list.length} entries · in ${money(sum.income)} · out ${money(sum.expense)}`}>
+      <Header title="Activity" subtitle={`${list.length} ${list.length === 1 ? 'entry' : 'entries'} · in ${money(sum.income)} · out ${money(sum.expense)}`}>
         <button className="btn-soft" onClick={exportCsv} disabled={!list.length}><Download size={16} /> Export CSV</button>
       </Header>
       <BookChips books={books} value={bookId} onChange={setBookId} />
