@@ -58,8 +58,8 @@ export const reconcile = async (db, bookId, actual, day, apply) =>
   check(await db.rpc('reconcile_book', { p_book: bookId, p_actual: actual, p_date: day, p_apply: apply }))
 export const undoReconciliation = async (db, id) => check(await db.from('reconciliations').delete().eq('id', id))
 
-export const addCategory = async (db, userId, name, type, icon) =>
-  check(await db.from('categories').insert({ user_id: userId, name: name.trim(), type, icon: icon || '🏷️', keywords: [name.trim().toLowerCase()] }))
+export const addCategory = async (db, userId, name, type) =>
+  check(await db.from('categories').insert({ user_id: userId, name: name.trim(), type, keywords: [name.trim().toLowerCase()] }))
 export const removeCategory = async (db, id) => check(await db.from('categories').delete().eq('id', id))
 
 export async function saveBudget(db, userId, category, amount) {

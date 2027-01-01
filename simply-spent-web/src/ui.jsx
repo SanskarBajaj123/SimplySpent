@@ -1,11 +1,13 @@
 import { createContext, useContext, useEffect } from 'react'
+import { X } from 'lucide-react'
 import { money, dayLabel } from './lib/core.js'
+import { CategoryIcon, BookIcon } from './icons.jsx'
 
 export const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
 
-export const COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#64748b']
-export const BOOK_TYPES = { bank: '🏦', cash: '💵', card: '💳', wallet: '👛' }
+export const COLORS = ['#2f7d62', '#3b6ea8', '#b7791f', '#a8503c', '#6d5a9e', '#4f8a8b', '#8a6d3b', '#7a7f78']
+export const BOOK_TYPES = ['bank', 'cash', 'card', 'wallet']
 
 export function Sheet({ title, onClose, children }) {
   useEffect(() => {
@@ -22,7 +24,7 @@ export function Sheet({ title, onClose, children }) {
       <div role="dialog" aria-modal="true" aria-label={title} className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-line bg-card p-5 sm:rounded-3xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button className="btn-soft px-3! py-1.5!" onClick={onClose} aria-label="Close">✕</button>
+          <button className="btn-soft px-3! py-1.5!" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>
         {children}
       </div>
@@ -30,11 +32,11 @@ export function Sheet({ title, onClose, children }) {
   )
 }
 
-export function Empty({ icon, title, children }) {
+export function Empty({ icon: Icon, title, children }) {
   return (
     <div className="py-10 text-center">
-      <div className="text-3xl">{icon}</div>
-      <p className="mt-2 font-semibold">{title}</p>
+      {Icon && <Icon size={28} strokeWidth={1.5} className="mx-auto text-muted" aria-hidden="true" />}
+      <p className="mt-3 font-semibold">{title}</p>
       {children && <div className="mt-1 text-sm text-muted">{children}</div>}
     </div>
   )
@@ -58,7 +60,7 @@ export function BookChips({ books, value, onChange, all = true }) {
       {all && <button type="button" className={`chip ${!value ? 'chip-on' : ''}`} onClick={() => onChange(null)}>All books</button>}
       {books.map((b) => (
         <button type="button" key={b.id} className={`chip ${value === b.id ? 'chip-on' : ''}`} onClick={() => onChange(b.id)}>
-          {BOOK_TYPES[b.type]} {b.name}
+          <BookIcon type={b.type} />{b.name}
         </button>
       ))}
     </div>
@@ -66,9 +68,8 @@ export function BookChips({ books, value, onChange, all = true }) {
 }
 
 export function EntryList({ items, onSelect }) {
-  const { books, categories } = useData()
+  const { books } = useData()
   const bookName = (id) => books.find((b) => b.id === id)?.name || '—'
-  const icon = (e) => (e.kind === 'transfer' ? '🔄' : categories.find((c) => c.name === e.category && c.type === e.type)?.icon || '🏷️')
   const days = []
   for (const e of items) {
     if (days.at(-1)?.day !== e.day) days.push({ day: e.day, list: [] })
@@ -77,10 +78,10 @@ export function EntryList({ items, onSelect }) {
   return days.map(({ day, list }) => (
     <div key={day} className="mb-3">
       <p className="label px-1">{dayLabel(day)}</p>
-      <div className="divide-y divide-line rounded-2xl border border-line bg-card">
+      <div className="divide-y divide-line rounded-xl border border-line bg-card">
         {list.map((e) => (
           <button key={e.key} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-soft/60 disabled:hover:bg-transparent" onClick={() => onSelect?.(e)} disabled={!onSelect}>
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-soft text-lg">{icon(e)}</span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-soft text-muted"><CategoryIcon name={e.category} transfer={e.kind === 'transfer'} /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{e.kind === 'transfer' ? `${bookName(e.from_book_id)} → ${bookName(e.to_book_id)}` : e.category}</span>
               <span className="block truncate text-xs text-muted">{[e.kind === 'transfer' ? 'Transfer' : e.owner || bookName(e.book_id), e.notes].filter(Boolean).join(' · ')}</span>

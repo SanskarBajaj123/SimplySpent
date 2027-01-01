@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Users } from 'lucide-react'
 import { useData, Header, Empty, EntryList } from '../ui.jsx'
 import { loadSharing, shareWith, revokeShare } from '../lib/api.js'
 import { entries, totals, money } from '../lib/core.js'
@@ -61,7 +62,7 @@ export default function SharedPage() {
           <p className="text-sm text-muted">In {money(sum.income)} · out {money(sum.expense)}</p>
           <EntryList items={entries(theirs, []).map((e) => ({ ...e, owner: name }))} />
         </>
-      ) : <div className="card"><Empty icon="🤝" title="Nothing shared with you yet" /></div>}
+      ) : <div className="card"><Empty icon={Users} title="Nothing shared with you yet">When someone shares their books, they appear here.</Empty></div>}
     </>
   )
 }

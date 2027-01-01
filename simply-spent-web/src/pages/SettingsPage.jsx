@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Moon, Sun, LogOut, X } from 'lucide-react'
 import { useData, Header } from '../ui.jsx'
+import { CategoryIcon } from '../icons.jsx'
 import { addCategory, removeCategory, saveBudget, telegramStatus, telegramCode, telegramUnlink } from '../lib/api.js'
 import { supabase, config } from '../supabaseClient.js'
 
@@ -45,7 +47,6 @@ export default function SettingsPage() {
   const { user, categories, budgets, refresh, dark, toggleTheme } = useData()
   const [type, setType] = useState('EXPENSE')
   const [name, setName] = useState('')
-  const [icon, setIcon] = useState('')
   const [error, setError] = useState('')
   const list = categories.filter((c) => c.type === type)
 
@@ -74,7 +75,7 @@ export default function SettingsPage() {
           const budget = budgets.find((b) => b.category === c.name)
           return (
             <div key={c.id} className="flex items-center gap-3 border-t border-line py-2 text-sm">
-              <span>{c.icon}</span>
+              <span className="text-muted"><CategoryIcon name={c.name} size={16} /></span>
               <span className="flex-1">{c.name}</span>
               {type === 'EXPENSE' && (
                 <input className="input w-28! py-1.5!" inputMode="decimal" placeholder="Budget" aria-label={`Budget for ${c.name}`}
@@ -84,20 +85,19 @@ export default function SettingsPage() {
                     if (Number.isFinite(amount) && amount !== Number(budget?.amount || 0)) run(() => saveBudget(supabase, user.id, c.name, amount))
                   }} />
               )}
-              <button className="text-muted hover:text-bad" aria-label={`Delete ${c.name}`} onClick={() => window.confirm(`Remove ${c.name}? Existing entries keep it.`) && run(() => removeCategory(supabase, c.id))}>✕</button>
+              <button className="text-muted hover:text-bad" aria-label={`Delete ${c.name}`} onClick={() => window.confirm(`Remove ${c.name}? Existing entries keep it.`) && run(() => removeCategory(supabase, c.id))}><X size={16} /></button>
             </div>
           )
         })}
-        <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); run(async () => { await addCategory(supabase, user.id, name, type, icon); setName(''); setIcon('') }) }}>
-          <input className="input w-16! text-center" placeholder="🏷️" aria-label="Icon" maxLength={4} value={icon} onChange={(e) => setIcon(e.target.value)} />
+        <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); run(async () => { await addCategory(supabase, user.id, name, type); setName('') }) }}>
           <input className="input flex-1" placeholder="New category" required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
           <button className="btn-soft">Add</button>
         </form>
       </section>
 
       <section className="card flex items-center justify-between">
-        <button className="btn-soft" onClick={toggleTheme}>{dark ? '☀️ Light mode' : '🌙 Dark mode'}</button>
-        <button className="btn-danger" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        <button className="btn-soft" onClick={toggleTheme}>{dark ? <Sun size={16} /> : <Moon size={16} />} {dark ? 'Light mode' : 'Dark mode'}</button>
+        <button className="btn-danger" onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Sign out</button>
       </section>
     </>
   )

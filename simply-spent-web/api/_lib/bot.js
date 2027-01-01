@@ -31,7 +31,7 @@ const grid = (buttons, perRow = 2) => {
   return rows
 }
 const button = (text, data) => ({ text, callback_data: data })
-const entryButtons = (id) => [[button('↩️ Undo', `u:t:${id}`), button('📚 Book', `bm:${id}`), button('🏷️ Category', `cm:${id}`)]]
+const entryButtons = (id) => [[button('Undo', `u:t:${id}`), button('Book', `bm:${id}`), button('Category', `cm:${id}`)]]
 
 async function context(db, userId, today) {
   const [books, categories] = await Promise.all([
@@ -47,7 +47,7 @@ async function describe(db, userId, t, books, today) {
   const book = books.find((b) => b.id === t.book_id)
   const balance = (await balancesFor(db, userId)).find((b) => b.id === t.book_id)?.balance
   const sign = t.transaction_type === 'INCOME' ? '+' : '−'
-  return `✅ ${sign}${money(t.amount)}  ${t.category}\n${book?.name} · ${dayLabel(String(t.transaction_date).slice(0, 10), today)}${t.notes ? ` · ${t.notes}` : ''}\nBalance: ${money(balance)}`
+  return `Saved: ${sign}${money(t.amount)}  ${t.category}\n${book?.name} · ${dayLabel(String(t.transaction_date).slice(0, 10), today)}${t.notes ? ` · ${t.notes}` : ''}\nBalance: ${money(balance)}`
 }
 
 async function insertEntry(db, userId, entry) {
@@ -63,7 +63,7 @@ async function link(db, chatId, code, send) {
   check(await db.from('telegram_links').delete().eq('chat_id', chatId))
   check(await db.from('telegram_links').upsert({ user_id: row.user_id, chat_id: chatId, linked_at: new Date().toISOString() }))
   check(await db.from('telegram_link_codes').delete().eq('user_id', row.user_id))
-  return send(`Connected ✅\n\n${HELP}`)
+  return send(`Connected.\n\n${HELP}`)
 }
 
 async function balanceText(db, userId) {
@@ -114,14 +114,14 @@ async function onMessage({ db, userId, chatId, text, today, send }) {
       notes: entry.notes || null, transfer_date: toTimestamp(entry.day), source: 'telegram',
     }).select().single())
     const name = (id) => ctx.books.find((b) => b.id === id)?.name
-    return send(`🔄 ${money(entry.amount)}  ${name(row.from_book_id)} → ${name(row.to_book_id)}`, [[button('↩️ Undo', `u:x:${row.id}`)]])
+    return send(`Transferred ${money(entry.amount)}  ${name(row.from_book_id)} → ${name(row.to_book_id)}`, [[button('Undo', `u:x:${row.id}`)]])
   }
 
   if (!entry.category) {
     // Unknown word: ask, and remember the answer for next time.
     const pending = check(await db.from('telegram_pending').insert({ chat_id: chatId, draft: entry }).select().single())
     const options = ctx.categories.filter((c) => c.type === entry.type)
-    return send(`${money(entry.amount)}: which category?`, grid(options.map((c) => button(`${c.icon} ${c.name}`, `p:${pending.id}:${c.id}`))))
+    return send(`${money(entry.amount)}: which category?`, grid(options.map((c) => button(c.name, `p:${pending.id}:${c.id}`))))
   }
 
   const row = await insertEntry(db, userId, entry)
@@ -156,7 +156,7 @@ async function onButton({ db, userId, chatId, data, today, edit }) {
   const text = await describe(db, userId, row, ctx.books, today)
 
   if (action === 'bm') return edit(text, grid(ctx.books.filter((x) => !x.archived_at).map((x) => button(x.name, `b:${row.id}:${x.id}`))))
-  if (action === 'cm') return edit(text, grid(ctx.categories.filter((c) => c.type === row.transaction_type).map((c) => button(`${c.icon} ${c.name}`, `k:${row.id}:${c.id}`))))
+  if (action === 'cm') return edit(text, grid(ctx.categories.filter((c) => c.type === row.transaction_type).map((c) => button(c.name, `k:${row.id}:${c.id}`))))
 
   const patch = action === 'b' ? ctx.books.some((x) => x.id === b) && { book_id: b }
     : action === 'k' && ctx.categories.find((c) => c.id === Number(b)) && { category: ctx.categories.find((c) => c.id === Number(b)).name }

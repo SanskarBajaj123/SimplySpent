@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, NavLink } from 'react-router'
-import { House, ReceiptText, ChartPie, FileDown, WalletCards, Users, Settings, Plus } from 'lucide-react'
+import { BrowserRouter, Routes, Route, Link, NavLink, useLocation } from 'react-router'
+import { House, ReceiptText, ChartPie, FileDown, WalletCards, Users, Settings, Plus, WifiOff } from 'lucide-react'
 import { Toaster } from 'sonner'
 import { supabase } from './supabaseClient.js'
 import { loadData } from './lib/api.js'
@@ -25,7 +25,54 @@ function readTheme() {
   try { return localStorage.getItem('theme') } catch { return null }
 }
 
+// Placeholder shaped like the home screen, so nothing jumps when data arrives.
+function Skeleton() {
+  return (
+    <div className="mx-auto max-w-4xl animate-pulse space-y-5 p-4 md:p-8" role="status" aria-label="Loading">
+      <div className="h-8 w-40 rounded-lg bg-soft" />
+      <div className="h-14 rounded-xl bg-soft" />
+      <div className="h-44 rounded-xl bg-soft" />
+      <div className="h-64 rounded-xl bg-soft" />
+    </div>
+  )
+}
+
+function NotFound() {
+  return (
+    <div className="card text-center">
+      <h1 className="text-lg font-semibold">Page not found</h1>
+      <p className="mt-1 mb-4 text-sm text-muted">The address may be mistyped.</p>
+      <Link className="btn-primary" to="/">Go to overview</Link>
+    </div>
+  )
+}
+
+function usePageTitle() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const page = NAV.find(([to]) => to === pathname)?.[2]
+    document.title = page ? `${page === 'Home' ? 'Overview' : page} · SimplySpent` : 'SimplySpent'
+    window.scrollTo(0, 0)
+  }, [pathname])
+}
+
+function useOnline() {
+  const [online, setOnline] = useState(navigator.onLine)
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
+  return online
+}
+
 function Shell({ user }) {
+  usePageTitle()
+  const online = useOnline()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [editor, setEditor] = useState(null)
@@ -66,11 +113,10 @@ function Shell({ user }) {
   }, [])
 
   if (!data) {
+    if (!error) return <Skeleton />
     return (
       <div className="grid min-h-screen place-items-center p-6 text-center">
-        {error
-          ? <div><p className="mb-3 text-bad">Could not load your data: {error}</p><button className="btn-primary" onClick={refresh}>Try again</button></div>
-          : <p className="animate-pulse text-muted">Loading…</p>}
+        <div><p className="mb-3 text-bad">Could not load your data: {error}</p><button className="btn-primary" onClick={refresh}>Try again</button></div>
       </div>
     )
   }
@@ -80,9 +126,9 @@ function Shell({ user }) {
     <DataContext.Provider value={value}>
       <div className="md:pl-56">
         <aside className="fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-line bg-card p-4 md:flex">
-          <div className="mb-6 flex items-center gap-2 text-lg font-bold"><img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" /> SimplySpent</div>
+          <div className="mb-6 flex items-center gap-2 text-lg font-bold"><img src="/logo.png" alt="" className="h-7 w-7 rounded-md" /> SimplySpent</div>
           {NAV.map(([to, Icon, label]) => (
-            <NavLink key={to} to={to} end className={({ isActive }) => `mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-soft'}`}>
+            <NavLink key={to} to={to} end className={({ isActive }) => `mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? 'bg-soft text-text' : 'text-muted hover:bg-soft/60'}`}>
               <Icon size={18} />{label}
             </NavLink>
           ))}
@@ -93,14 +139,15 @@ function Shell({ user }) {
           <div className="flex items-center gap-2 font-bold"><img src="/logo.png" alt="" className="h-7 w-7 rounded-lg" /> SimplySpent</div>
           <div className="flex gap-1">
             {MORE.map(([to, Icon, label]) => (
-              <NavLink key={to} to={to} aria-label={label} className={({ isActive }) => `rounded-xl p-2 ${isActive ? 'bg-brand/10 text-brand' : 'text-muted'}`}><Icon size={20} /></NavLink>
+              <NavLink key={to} to={to} aria-label={label} className={({ isActive }) => `rounded-lg p-2 ${isActive ? 'bg-soft text-text' : 'text-muted'}`}><Icon size={20} /></NavLink>
             ))}
           </div>
         </header>
 
         <main className="mx-auto max-w-4xl space-y-5 p-4 pb-28 md:p-8">
+          {!online && <p className="flex items-center gap-2 rounded-lg border border-line bg-soft p-3 text-sm"><WifiOff size={16} /> You are offline. Changes cannot be saved until you reconnect.</p>}
           {error && <p className="rounded-xl bg-bad/10 p-3 text-sm text-bad">Could not refresh: {error}</p>}
-          <Suspense fallback={<p className="animate-pulse text-muted">Loading…</p>}>
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-xl bg-soft" />}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/activity" element={<ActivityPage />} />
@@ -109,7 +156,7 @@ function Shell({ user }) {
             <Route path="/books" element={<BooksPage />} />
             <Route path="/shared" element={<SharedPage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>
         </main>
@@ -138,7 +185,7 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (user === undefined) return <div className="grid min-h-screen place-items-center text-muted">Loading…</div>
+  if (user === undefined) return <Skeleton />
   if (!user) return <AuthPage />
   return <BrowserRouter><Shell key={user.id} user={user} /></BrowserRouter>
 }

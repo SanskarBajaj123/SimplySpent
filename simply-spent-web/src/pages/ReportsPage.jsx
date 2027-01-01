@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { toast } from 'sonner'
-import { useData, Header, BOOK_TYPES } from '../ui.jsx'
+import { useData, Header } from '../ui.jsx'
 import { money, today, addMonths, isDay, periodRange } from '../lib/core.js'
+import { BookIcon } from '../icons.jsx'
 import { buildReport, monthRange, REPORT_STYLES } from '../lib/report.js'
 
 const MODES = [['month', 'A month'], ['custom', 'Date range'], ['year', 'This year'], ['all', 'All time']]
@@ -42,7 +43,7 @@ export default function ReportsPage() {
       <Header title="Reports" subtitle="Download a PDF for any period and any set of books." />
 
       <section className="card space-y-3">
-        <h2 className="font-semibold">1. Period</h2>
+        <h2 className="font-semibold">Period</h2>
         <div className="flex flex-wrap gap-2">
           {MODES.map(([v, l]) => <button key={v} className={`chip ${mode === v ? 'chip-on' : ''}`} onClick={() => setMode(v)}>{l}</button>)}
         </div>
@@ -58,7 +59,7 @@ export default function ReportsPage() {
 
       <section className="card space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold">2. Books</h2>
+          <h2 className="font-semibold">Books</h2>
           <button className="text-sm text-brand" onClick={() => setPicked(picked.length === data.books.length ? [] : data.books.map((b) => b.id))}>
             {picked.length === data.books.length ? 'Clear' : 'Select all'}
           </button>
@@ -66,17 +67,17 @@ export default function ReportsPage() {
         <div className="flex flex-wrap gap-2">
           {data.books.map((b) => (
             <button key={b.id} aria-pressed={picked.includes(b.id)} className={`chip ${picked.includes(b.id) ? 'chip-on' : ''}`} onClick={() => toggle(b.id)}>
-              {BOOK_TYPES[b.type]} {b.name}
+              <BookIcon type={b.type} />{b.name}
             </button>
           ))}
         </div>
       </section>
 
       <section className="card space-y-3">
-        <h2 className="font-semibold">3. Style</h2>
+        <h2 className="font-semibold">Layout</h2>
         <div className="grid gap-3 md:grid-cols-3">
           {REPORT_STYLES.map((s) => (
-            <button key={s.value} aria-pressed={style === s.value} onClick={() => setStyle(s.value)} className={`rounded-2xl border p-4 text-left ${style === s.value ? 'border-brand bg-brand/10' : 'border-line hover:bg-soft'}`}>
+            <button key={s.value} aria-pressed={style === s.value} onClick={() => setStyle(s.value)} className={`rounded-xl border p-4 text-left ${style === s.value ? 'border-brand bg-brand/5' : 'border-line hover:bg-soft'}`}>
               <span className="block font-semibold">{s.title}</span>
               <span className="mt-1 block text-sm text-muted">{s.text}</span>
             </button>

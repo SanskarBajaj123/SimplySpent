@@ -14,14 +14,14 @@ export default defineConfig({
         name: 'SimplySpent',
         short_name: 'SimplySpent',
         description: 'Every account and every rupee, in one place.',
-        theme_color: '#4f46e5',
-        background_color: '#0b0c12',
+        theme_color: '#0f6b4f',
+        background_color: '#0f100f',
         display: 'standalone',
         icons: [{ src: '/logo.png', sizes: 'any', type: 'image/png', purpose: 'any' }],
         shortcuts: [{ name: 'Add entry', url: '/?add=1' }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png}', '**/manrope-latin*.woff2'],
         // The PDF library is large and only needed when a report is downloaded.
         globIgnores: ['**/pdfmake*', '**/vfs_fonts*', 'env.js'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

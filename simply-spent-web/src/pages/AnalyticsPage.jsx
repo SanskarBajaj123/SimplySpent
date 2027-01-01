@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, PointElement, LineElement, Filler, Tooltip, Legend } from 'chart.js'
 import { Bar, Line, Doughnut } from 'react-chartjs-2'
+import { ChartPie } from 'lucide-react'
 import { useData, Header, Empty, BookChips, COLORS } from '../ui.jsx'
 import { money, shortMoney, monthLabel, dayLabel, PERIODS, periodRange, totals, byCategory, monthlySeries, balanceHistory, recurring, forecast, budgetProgress } from '../lib/core.js'
 
@@ -15,7 +16,7 @@ function Stat({ label, value, previous, lowerIsBetter }) {
     <div className="card p-4!">
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-1 text-lg font-bold tabular-nums md:text-2xl">{money(value)}</p>
-      {change !== null && <p className={`text-xs ${good ? 'text-good' : 'text-bad'}`}>{change >= 0 ? '▲' : '▼'} {Math.abs(change * 100).toFixed(0)}% vs before</p>}
+      {change !== null && <p className={`text-xs ${good ? 'text-good' : 'text-bad'}`}>{change >= 0 ? 'Up' : 'Down'} {Math.abs(change * 100).toFixed(0)}% on last period</p>}
     </div>
   )
 }
@@ -37,8 +38,11 @@ export default function AnalyticsPage() {
   const ahead = forecast(scoped)
   const limits = budgetProgress(budgets, transactions)
 
-  const ink = dark ? '#969bb0' : '#64697d'
-  const grid = dark ? '#2b2f3f' : '#e3e5ee'
+  const ink = dark ? '#9a9e98' : '#64645f'
+  const grid = dark ? '#2a2e2a' : '#e4e4df'
+  const brand = dark ? '#3fbf8f' : '#0f6b4f'
+  const out = dark ? '#6b706a' : '#c9c9c2'
+  ChartJS.defaults.font.family = "'Manrope Variable', system-ui, sans-serif"
   const axes = {
     maintainAspectRatio: false,
     plugins: { legend: { labels: { color: ink, usePointStyle: true } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${money(c.parsed.y)}` } } },
@@ -83,7 +87,7 @@ export default function AnalyticsPage() {
               ))}
             </ul>
           </div>
-        ) : <Empty icon="📊" title="No expenses in this period" />}
+        ) : <Empty icon={ChartPie} title="No expenses in this period">Pick another period or add an entry.</Empty>}
         {sources.length > 0 && <p className="mt-4 text-sm text-muted">Income from {sources.map((s) => `${s.category} ${money(s.amount)}`).join(', ')}</p>}
       </section>
 
@@ -91,8 +95,8 @@ export default function AnalyticsPage() {
         <h2 className="mb-3 font-semibold">Money in and out, last 6 months</h2>
         <div className="h-64">
           <Bar data={{ labels: flow.map((m) => monthLabel(m.month)), datasets: [
-            { label: 'In', data: flow.map((m) => m.income), backgroundColor: '#10b981', borderRadius: 6 },
-            { label: 'Out', data: flow.map((m) => m.expense), backgroundColor: '#f43f5e', borderRadius: 6 },
+            { label: 'In', data: flow.map((m) => m.income), backgroundColor: brand, borderRadius: 3 },
+            { label: 'Out', data: flow.map((m) => m.expense), backgroundColor: out, borderRadius: 3 },
           ] }} options={axes} />
         </div>
       </section>
@@ -100,7 +104,7 @@ export default function AnalyticsPage() {
       <section className="card">
         <h2 className="mb-3 font-semibold">Balance over 12 months</h2>
         <div className="h-64">
-          <Line data={{ labels: history.map((m) => monthLabel(m.month)), datasets: [{ label: 'Balance', data: history.map((m) => m.balance), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.15)', fill: true, tension: 0.3 }] }} options={axes} />
+          <Line data={{ labels: history.map((m) => monthLabel(m.month)), datasets: [{ label: 'Balance', data: history.map((m) => m.balance), borderColor: brand, backgroundColor: dark ? 'rgba(63,191,143,.08)' : 'rgba(15,107,79,.06)', fill: true, tension: 0.2, borderWidth: 2, pointRadius: 2 }] }} options={axes} />
         </div>
       </section>
 

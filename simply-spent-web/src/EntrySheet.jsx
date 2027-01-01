@@ -4,6 +4,7 @@ import { Sheet, BookChips, useData } from './ui.jsx'
 import { saveEntry, deleteEntry } from './lib/api.js'
 import { today, addDays, isDay } from './lib/core.js'
 import { supabase } from './supabaseClient.js'
+import { CategoryIcon } from './icons.jsx'
 
 export default function EntrySheet({ entry, bookId, onClose }) {
   const saved = Boolean(entry?.id)
@@ -29,7 +30,7 @@ export default function EntrySheet({ entry, bookId, onClose }) {
   const options = categories.filter((c) => c.type === form.type)
   // Keep the saved category selectable even if it was deleted from the list.
   const names = options.map((c) => c.name)
-  if (entry?.category && entry.type === form.type && !names.includes(entry.category)) options.push({ id: 'old', name: entry.category, icon: '🏷️' })
+  if (entry?.category && entry.type === form.type && !names.includes(entry.category)) options.push({ id: 'old', name: entry.category })
 
   const run = async (work) => {
     setBusy(true)
@@ -87,7 +88,7 @@ export default function EntrySheet({ entry, bookId, onClose }) {
               <span className="label">Category</span>
               <div className="flex flex-wrap gap-2">
                 {options.map((c) => (
-                  <button type="button" key={c.id} className={`chip ${form.category === c.name ? 'chip-on' : ''}`} onClick={() => set({ category: c.name })}>{c.icon} {c.name}</button>
+                  <button type="button" key={c.id} className={`chip ${form.category === c.name ? 'chip-on' : ''}`} onClick={() => set({ category: c.name })}><CategoryIcon name={c.name} size={15} />{c.name}</button>
                 ))}
               </div>
             </div>

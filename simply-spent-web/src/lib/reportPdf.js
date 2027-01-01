@@ -1,12 +1,12 @@
 // Turns a report model into a pdfmake document. Loaded only when a PDF is downloaded.
 import { money, shortMoney } from './core.js'
 
-const BRAND = '#4f46e5'
+const BRAND = '#0f6b4f'
 const GOOD = '#047857'
 const BAD = '#be123c'
-const MUTED = '#64697d'
-const LINE = '#e3e5ee'
-const PALETTE = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#64748b']
+const MUTED = '#64645f'
+const LINE = '#e4e4df'
+const PALETTE = ['#2f7d62', '#3b6ea8', '#b7791f', '#a8503c', '#6d5a9e', '#4f8a8b', '#8a6d3b', '#7a7f78']
 const WIDTH = 515
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -33,7 +33,7 @@ const table = (head, rows, widths) => ({
 function cards(items) {
   return {
     columns: items.map((c) => ({
-      table: { widths: ['*'], body: [[{ stack: [{ text: c.label, color: MUTED, fontSize: 8 }, { text: c.value, fontSize: 15, bold: true, color: c.color || '#161823', margin: [0, 3, 0, 0] }, { text: c.note || ' ', fontSize: 7, color: MUTED }], fillColor: '#f4f5fa', margin: [8, 7, 8, 6] }]] },
+      table: { widths: ['*'], body: [[{ stack: [{ text: c.label, color: MUTED, fontSize: 8 }, { text: c.value, fontSize: 15, bold: true, color: c.color || '#171716', margin: [0, 3, 0, 0] }, { text: c.note || ' ', fontSize: 7, color: MUTED }], fillColor: '#f7f7f5', margin: [8, 7, 8, 6] }]] },
       layout: 'noBorders',
     })),
     columnGap: 8,
@@ -73,7 +73,7 @@ function trendChart(trend) {
   }
   trend.forEach((t, i) => {
     const x = 40 + slot * i + (slot - bar * 2) / 2
-    for (const [value, color, offset] of [[t.income, '#10b981', 0], [t.expense, '#f43f5e', bar]]) {
+    for (const [value, color, offset] of [[t.income, BRAND, 0], [t.expense, '#c9c9c2', bar]]) {
       const h = (value / max) * height
       if (h > 0) svg += `<rect x="${x + offset}" y="${5 + height - h}" width="${bar}" height="${h}" fill="${color}"/>`
     }
@@ -104,14 +104,14 @@ function summary(r) {
 }
 
 function detailed(r) {
-  const out = [...summary(r), heading('Money in (green) and out (red)'), trendChart(r.trend)]
+  const out = [...summary(r), heading('Money in (green) and out (grey)'), trendChart(r.trend)]
   out.push({ text: `Average spend per day: ${money(Math.round(r.dailyAverage))}`, color: MUTED, margin: [0, 4, 0, 0] })
   if (r.incomes.length) out.push(heading('Income sources'), table(['Category', right('Share'), right('Amount')], r.incomes.map((c) => [clean(c.category), right(`${(c.share * 100).toFixed(0)}%`), right(money(c.amount))]), ['*', 60, 100]))
   if (r.top.length) out.push(heading('Biggest expenses'), table(['Date', 'Category', 'Note', 'Book', right('Amount')], r.top.map((t) => [date(t.day), clean(t.category), clean(t.notes), clean(t.book), right(money(t.amount))]), [65, 95, '*', 70, 70]))
   if (r.budgets.length) out.push(heading('Budgets (all books)'), table(['Category', right('Spent'), right('Budget'), right('Left')], r.budgets.map((b) => [clean(b.category), right(money(b.spent)), right(money(b.limit)), right(money(b.limit - b.spent), { color: b.spent > b.limit ? BAD : GOOD })]), ['*', 90, 90, 90]))
   out.push(heading('All entries'))
   out.push(r.entries.length
-    ? table(['Date', 'Category', 'Book', 'Note', right('Amount')], r.entries.map((e) => [date(e.day), clean(e.label), clean(e.book), clean(e.notes), right(`${e.type === 'INCOME' ? '+' : e.type === 'EXPENSE' ? '-' : ''}${money(e.amount)}`, { color: e.type === 'INCOME' ? GOOD : e.type === 'EXPENSE' ? '#161823' : MUTED })]), [62, 95, 90, '*', 75])
+    ? table(['Date', 'Category', 'Book', 'Note', right('Amount')], r.entries.map((e) => [date(e.day), clean(e.label), clean(e.book), clean(e.notes), right(`${e.type === 'INCOME' ? '+' : e.type === 'EXPENSE' ? '-' : ''}${money(e.amount)}`, { color: e.type === 'INCOME' ? GOOD : e.type === 'EXPENSE' ? '#171716' : MUTED })]), [62, 95, 90, '*', 75])
     : { text: 'No entries in this period.', color: MUTED })
   return out
 }
@@ -151,7 +151,7 @@ export function reportDoc(report, style) {
     ],
     footer: (page, pages) => ({ columns: [{ text: `Generated ${date(report.generated)}` }, right(`Page ${page} of ${pages}`)], margin: [40, 15, 40, 0], fontSize: 8, color: MUTED }),
     styles: { h2: { fontSize: 12, bold: true }, th: { bold: true, fontSize: 8, color: MUTED } },
-    defaultStyle: { fontSize: 9, color: '#161823' },
+    defaultStyle: { fontSize: 9, color: '#171716' },
   }
 }
 

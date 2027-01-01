@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { Plus } from 'lucide-react'
+import { BookIcon } from '../icons.jsx'
 import { useData, Header, Sheet, COLORS, BOOK_TYPES } from '../ui.jsx'
 import { money, today, dayLabel, isDay } from '../lib/core.js'
 import { saveBook, archiveBook, removeBook, setDefaultBook, reconcile, undoReconciliation } from '../lib/api.js'
@@ -43,7 +45,7 @@ function BookSheet({ book, onClose }) {
       <form onSubmit={submit} className="space-y-4">
         <div><span className="label">Name</span><input className="input" autoFocus={!book} required maxLength={40} placeholder="SBI, HDFC, Cash…" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
         <div className="flex flex-wrap gap-2">
-          {Object.entries(BOOK_TYPES).map(([type, icon]) => <button type="button" key={type} className={`chip capitalize ${form.type === type ? 'chip-on' : ''}`} onClick={() => setForm({ ...form, type })}>{icon} {type}</button>)}
+          {BOOK_TYPES.map((type) => <button type="button" key={type} className={`chip capitalize ${form.type === type ? 'chip-on' : ''}`} onClick={() => setForm({ ...form, type })}><BookIcon type={type} />{type}</button>)}
         </div>
         <div><span className="label">Opening balance (before your first entry)</span><input className="input" inputMode="decimal" placeholder="0" value={form.opening} onChange={(e) => setForm({ ...form, opening: e.target.value })} /></div>
         <div className="flex gap-2">
@@ -122,13 +124,13 @@ export default function BooksPage() {
   return (
     <>
       <Header title="Books" subtitle="One book for each account, card or wallet.">
-        <button className="btn-primary" onClick={() => setEditing(null)}>+ New book</button>
+        <button className="btn-primary" onClick={() => setEditing(null)}><Plus size={16} /> New book</button>
       </Header>
       <div className="grid gap-3 md:grid-cols-2">
         {books.map((b) => (
-          <div key={b.id} className={`card ${b.archived_at ? 'opacity-60' : ''}`} style={{ borderTop: `4px solid ${b.color}` }}>
+          <div key={b.id} className={`card ${b.archived_at ? 'opacity-60' : ''}`} >
             <div className="flex items-center justify-between">
-              <span className="font-semibold">{BOOK_TYPES[b.type]} {b.name}</span>
+              <span className="flex items-center gap-2 font-semibold"><span className="h-2 w-2 rounded-full" style={{ background: b.color }} /><BookIcon type={b.type} />{b.name}</span>
               <span className="text-xs text-muted">{b.archived_at ? 'Archived' : b.is_default ? 'Default' : ''}</span>
             </div>
             <p className={`mt-2 text-2xl font-bold tabular-nums ${b.balance < 0 ? 'text-bad' : ''}`}>{money(b.balance)}</p>

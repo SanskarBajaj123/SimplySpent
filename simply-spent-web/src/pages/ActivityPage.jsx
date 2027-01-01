@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { Download, SearchX } from 'lucide-react'
 import { useData, Header, Empty, BookChips, EntryList } from '../ui.jsx'
 import { entries, periodRange, PERIODS, toCSV, money, totals, today } from '../lib/core.js'
 
@@ -35,7 +36,7 @@ export default function ActivityPage() {
   return (
     <>
       <Header title="Activity" subtitle={`${list.length} entries · in ${money(sum.income)} · out ${money(sum.expense)}`}>
-        <button className="btn-soft" onClick={exportCsv} disabled={!list.length}>Export CSV</button>
+        <button className="btn-soft" onClick={exportCsv} disabled={!list.length}><Download size={16} /> Export CSV</button>
       </Header>
       <BookChips books={books} value={bookId} onChange={setBookId} />
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -53,7 +54,7 @@ export default function ActivityPage() {
       </div>
       {list.length
         ? <EntryList items={list.slice(0, limit)} onSelect={openEntry} />
-        : <div className="card"><Empty icon="🔍" title="No entries match" /></div>}
+        : <div className="card"><Empty icon={SearchX} title="No entries match">Try a different search or period.</Empty></div>}
       {list.length > limit && <button className="btn-soft w-full" onClick={() => setLimit(limit + 100)}>Show more ({list.length - limit} left)</button>}
     </>
   )

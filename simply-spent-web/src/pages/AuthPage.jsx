@@ -25,7 +25,7 @@ export default function AuthPage() {
     <div className="grid min-h-screen place-items-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <img src="/logo.png" alt="" className="mx-auto mb-3 h-16 w-16 rounded-2xl" />
+          <img src="/logo.png" alt="" className="mx-auto mb-3 h-16 w-16 rounded-xl" />
           <h1 className="text-2xl font-bold">SimplySpent</h1>
           <p className="text-sm text-muted">Every account and every rupee, in one place.</p>
         </div>
