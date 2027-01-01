@@ -16,9 +16,9 @@ The database migration is in `supabase/migrations/` and is already applied.
     npm test
 
 ## Deploy
-`simply-spent-web/Dockerfile.vercel` makes Vercel deploy the app as a container (a Beta
-feature, available on the Hobby plan). Check a preview deployment before merging to `main`.
-To go back to the ordinary static deployment, delete that file.
+`simply-spent-web/vercel.json` selects the Vercel container preset, which builds `Dockerfile.vercel` (a Beta
+feature, available on the Hobby plan). Merging to `main` therefore moves the live site to a container.
+To go back to the ordinary static deployment, remove the `"framework": "container"` line.
 
 ## Telegram bot
 1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token.
