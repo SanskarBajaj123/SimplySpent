@@ -1,3 +1,57 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f4f5fa;
+  --card: #ffffff;
+  --soft: #eeeff6;
+  --line: #e3e5ee;
+  --text: #161823;
+  --muted: #64697d;
+  --brand: #4f46e5;
+  --good: #057a55;
+  --bad: #c81e3c;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0b0c12;
+  --card: #151721;
+  --soft: #1f222f;
+  --line: #2b2f3f;
+  --text: #ecedf5;
+  --muted: #969bb0;
+  --brand: #8178ff;
+  --good: #34d399;
+  --bad: #fb7185;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+}
+
+@layer base {
+  body { @apply bg-bg text-text antialiased; font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  button:not(:disabled), [role='button']:not(:disabled) { cursor: pointer; }
+}
+
+@utility card { @apply rounded-2xl border border-line bg-card p-5; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-brand text-white hover:brightness-110; }
+@utility btn-soft { @apply btn bg-soft text-text hover:brightness-95; }
+@utility btn-danger { @apply btn bg-bad/10 text-bad hover:bg-bad/20; }
+@utility input { @apply w-full rounded-xl border border-line bg-card px-3.5 py-2.5 text-sm text-text outline-none placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/30; }
+@utility label { @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted; }
+@utility chip { @apply shrink-0 whitespace-nowrap rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-muted transition; }
+
+/* After .chip so the selected state wins. */
+.chip.chip-on { @apply border-brand bg-brand text-white; }

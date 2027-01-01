@@ -1,56 +1,63 @@
 import { useState } from 'react'
-import { supabase } from '../supabaseClient'
-import Dashboard from '../components/Dashboard'
+import { Link } from 'react-router'
+import { useData, Header, Empty, EntryList, BOOK_TYPES } from '../ui.jsx'
+import QuickAdd from '../QuickAdd.jsx'
+import { money, totals, periodRange, entries, forecast, budgetProgress } from '../lib/core.js'
 
-function HomePage({ user }) {
-  const [loading, setLoading] = useState(false)
-
-  const handleSignOut = async () => {
-    setLoading(true)
-    try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
-    } catch (error) {
-      console.error('Error signing out:', error.message)
-    } finally {
-      setLoading(false)
-    }
-  }
+export default function HomePage() {
+  const { user, books, transactions, transfers, budgets, openEntry } = useData()
+  const [bookId, setBookId] = useState(null)
+  const active = books.filter((b) => !b.archived_at)
+  const scoped = bookId ? transactions.filter((t) => t.book_id === bookId) : transactions
+  const { from, to } = periodRange('month')
+  const month = totals(scoped, from, to)
+  const ahead = forecast(scoped)
+  const total = books.filter((b) => !bookId || b.id === bookId).reduce((s, b) => s + Number(b.balance), 0)
+  const recent = entries(transactions, transfers, bookId).slice(0, 8)
+  const tight = budgetProgress(budgets, transactions).filter((b) => b.spent >= b.limit * 0.8)
+  const name = user.user_metadata?.username || user.email.split('@')[0]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/20">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  Welcome back, {user?.email?.split('@')[0] || 'User'}! 👋
-                </h1>
-                <p className="text-gray-600 mt-2">
-                  Here's your financial overview for today
-                </p>
-              </div>
-              <div className="hidden sm:flex items-center space-x-4">
-                <div className="text-right">
-                  <p className="text-sm text-gray-500">Last updated</p>
-                  <p className="text-sm font-medium text-gray-900">
-                    {new Date().toLocaleTimeString()}
-                  </p>
-                </div>
-                <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <>
+      <Header title={`Hi, ${name}`} subtitle="Here is where your money stands." />
 
-        {/* Dashboard Content */}
-        <Dashboard user={user} />
-      </main>
-    </div>
+      <QuickAdd />
+
+      <section className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 p-6 text-white">
+        <p className="text-sm text-white/70">{bookId ? books.find((b) => b.id === bookId)?.name : 'Total across all books'}</p>
+        <p className="mt-1 text-4xl font-bold tabular-nums">{money(total)}</p>
+        <div className="mt-5 grid grid-cols-3 gap-3 text-sm">
+          <div><p className="text-white/70">In this month</p><p className="font-semibold">{money(month.income)}</p></div>
+          <div><p className="text-white/70">Out this month</p><p className="font-semibold">{money(month.expense)}</p></div>
+          <div><p className="text-white/70">Month-end forecast</p><p className="font-semibold">{money(ahead.projected)}</p></div>
+        </div>
+      </section>
+
+      <section className="flex gap-3 overflow-x-auto pb-1">
+        {active.map((b) => (
+          <button key={b.id} onClick={() => setBookId(bookId === b.id ? null : b.id)} className={`card min-w-40 shrink-0 text-left ${bookId === b.id ? 'border-brand! ring-2 ring-brand/30' : ''}`}>
+            <span className="flex items-center gap-2 text-sm text-muted"><span className="h-2.5 w-2.5 rounded-full" style={{ background: b.color }} />{BOOK_TYPES[b.type]} {b.name}</span>
+            <span className={`mt-2 block text-xl font-bold tabular-nums ${b.balance < 0 ? 'text-bad' : ''}`}>{money(b.balance)}</span>
+          </button>
+        ))}
+        <Link to="/books" className="card grid min-w-32 shrink-0 place-items-center border-dashed text-sm font-medium text-brand">+ Add book</Link>
+      </section>
+
+      {tight.length > 0 && (
+        <Link to="/analytics" className="block rounded-2xl bg-bad/10 p-4 text-sm text-bad">
+          {tight.map((b) => `${b.category}: ${money(b.spent)} of ${money(b.limit)}`).join(' · ')}
+        </Link>
+      )}
+
+      <section>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="font-semibold">Recent</h2>
+          <Link to="/activity" className="text-sm text-brand">See all</Link>
+        </div>
+        {recent.length
+          ? <EntryList items={recent} onSelect={openEntry} />
+          : <div className="card"><Empty icon="📝" title="Nothing here yet"><button className="btn-primary mt-3" onClick={() => openEntry(null, bookId)}>Add your first entry</button></Empty></div>}
+      </section>
+    </>
   )
 }
-
-export default HomePage

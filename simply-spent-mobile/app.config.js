@@ -1,10 +1,10 @@
 export default ({ config }) => ({
   ...config,
+  plugins: ['expo-status-bar', 'expo-sharing'],
   extra: {
+    ...config.extra,
     supabaseUrl: process.env.SUPABASE_URL,
     supabaseAnonKey: process.env.SUPABASE_ANON_KEY,
-    eas: {
-      projectId: '7918be4a-cbf6-4cd2-ad62-4355cdccdd82'
-    }
-  }
+    telegramBot: process.env.TELEGRAM_BOT_USERNAME,
+  },
 })

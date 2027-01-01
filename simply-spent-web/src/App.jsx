@@ -1,103 +1,144 @@
-import { useState, useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { supabase } from './supabaseClient'
-import AuthPage from './pages/AuthPage'
-import HomePage from './pages/HomePage'
-import MetricsPage from './pages/MetricsPage'
-import SharedTransactionsPage from './pages/SharedTransactionsPage'
-import ProfilePage from './pages/ProfilePage'
-import Navigation from './components/Navigation'
-import Footer from './components/Footer'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, NavLink } from 'react-router'
+import { House, ReceiptText, ChartPie, FileDown, WalletCards, Users, Settings, Plus } from 'lucide-react'
+import { Toaster } from 'sonner'
+import { supabase } from './supabaseClient.js'
+import { loadData } from './lib/api.js'
+import { DataContext } from './ui.jsx'
+import EntrySheet from './EntrySheet.jsx'
+import AuthPage from './pages/AuthPage.jsx'
+import HomePage from './pages/HomePage.jsx'
+import ActivityPage from './pages/ActivityPage.jsx'
+import ReportsPage from './pages/ReportsPage.jsx'
+import BooksPage from './pages/BooksPage.jsx'
+import SharedPage from './pages/SharedPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 
-function AppContent() {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const location = useLocation()
+// Charts are the heaviest screen, so load them on demand.
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'))
+
+const NAV = [['/', House, 'Home'], ['/activity', ReceiptText, 'Activity'], ['/analytics', ChartPie, 'Analytics'], ['/reports', FileDown, 'Reports'], ['/books', WalletCards, 'Books'], ['/shared', Users, 'Shared'], ['/settings', Settings, 'Settings']]
+const TABS = NAV.slice(0, 5)
+const MORE = NAV.slice(5)
+
+function readTheme() {
+  try { return localStorage.getItem('theme') } catch { return null }
+}
+
+function Shell({ user }) {
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [editor, setEditor] = useState(null)
+  const [dark, setDark] = useState(() => (readTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark')
 
   useEffect(() => {
-    console.log('App: Starting to initialize...')
-    console.log('App: Supabase URL:', import.meta.env.VITE_SUPABASE_URL)
-    console.log('App: Supabase Key exists:', !!import.meta.env.VITE_SUPABASE_ANON_KEY)
-    
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      console.log('App: Session check result:', { session: !!session, error })
-      setUser(session?.user ?? null)
-      setLoading(false)
-    }).catch(error => {
-      console.error('App: Error getting session:', error)
-      setLoading(false)
-    })
+    document.documentElement.classList.toggle('dark', dark)
+  }, [dark])
+  const toggleTheme = () => {
+    try { localStorage.setItem('theme', dark ? 'light' : 'dark') } catch { /* private window */ }
+    setDark(!dark)
+  }
 
-    // Listen for auth changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      console.log('App: Auth state changed:', _event, !!session)
-      setUser(session?.user ?? null)
-    })
+  const refresh = useCallback(async () => {
+    try {
+      setData(await loadData(supabase, user.id))
+      setError('')
+    } catch (e) {
+      setError(e.message)
+    }
+  }, [user.id])
 
-    return () => subscription.unsubscribe()
+  useEffect(() => {
+    refresh()
+    // Pick up entries added from the phone or Telegram.
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [refresh])
+
+  const close = useCallback(() => setEditor(null), [])
+
+  // The installed app's "Add entry" shortcut opens /?add=1.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('add')) {
+      setEditor({})
+      window.history.replaceState(null, '', window.location.pathname)
+    }
   }, [])
 
-  console.log('App: Render state:', { user: !!user, loading })
-
-  if (loading) {
-    console.log('App: Showing loading spinner')
+  if (!data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
-        <div className="text-center">
-          <div className="mx-auto w-24 h-24 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
-            <img 
-              src="/logo.png" 
-              alt="SimplySpent Logo" 
-              className="w-24 h-24 rounded-2xl"
-            />
-          </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
-            SimplySpent
-          </h1>
-          <p className="text-gray-600 mb-8">Smart Financial Tracking</p>
-          <div className="relative">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-200 border-t-blue-600 mx-auto"></div>
-          </div>
-          <p className="text-gray-500 mt-4">Loading your financial dashboard...</p>
-        </div>
+      <div className="grid min-h-screen place-items-center p-6 text-center">
+        {error
+          ? <div><p className="mb-3 text-bad">Could not load your data: {error}</p><button className="btn-primary" onClick={refresh}>Try again</button></div>
+          : <p className="animate-pulse text-muted">Loading…</p>}
       </div>
     )
   }
 
-  console.log('App: Rendering main app, user:', !!user)
-
-  // If not authenticated, show auth page
-  if (!user) {
-    return <AuthPage />
-  }
-
-  // If authenticated, show main app with navigation
+  const value = { ...data, user, refresh, dark, toggleTheme, openEntry: (entry, bookId) => setEditor({ entry, bookId }) }
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 flex flex-col">
-      <Navigation user={user} currentPath={location.pathname} />
-      <div className="pt-16 flex-1">
-        <Routes>
-          <Route path="/" element={<HomePage user={user} />} />
-          <Route path="/metrics" element={<MetricsPage user={user} />} />
-          <Route path="/shared" element={<SharedTransactionsPage user={user} />} />
-          <Route path="/profile" element={<ProfilePage user={user} />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+    <DataContext.Provider value={value}>
+      <div className="md:pl-56">
+        <aside className="fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-line bg-card p-4 md:flex">
+          <div className="mb-6 flex items-center gap-2 text-lg font-bold"><img src="/logo.png" alt="" className="h-8 w-8 rounded-lg" /> SimplySpent</div>
+          {NAV.map(([to, Icon, label]) => (
+            <NavLink key={to} to={to} end className={({ isActive }) => `mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-soft'}`}>
+              <Icon size={18} />{label}
+            </NavLink>
+          ))}
+          <button className="btn-primary mt-4" onClick={() => value.openEntry()}><Plus size={16} /> Add entry</button>
+        </aside>
+
+        <header className="flex items-center justify-between px-4 pt-4 md:hidden">
+          <div className="flex items-center gap-2 font-bold"><img src="/logo.png" alt="" className="h-7 w-7 rounded-lg" /> SimplySpent</div>
+          <div className="flex gap-1">
+            {MORE.map(([to, Icon, label]) => (
+              <NavLink key={to} to={to} aria-label={label} className={({ isActive }) => `rounded-xl p-2 ${isActive ? 'bg-brand/10 text-brand' : 'text-muted'}`}><Icon size={20} /></NavLink>
+            ))}
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-4xl space-y-5 p-4 pb-28 md:p-8">
+          {error && <p className="rounded-xl bg-bad/10 p-3 text-sm text-bad">Could not refresh: {error}</p>}
+          <Suspense fallback={<p className="animate-pulse text-muted">Loading…</p>}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/activity" element={<ActivityPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/books" element={<BooksPage />} />
+            <Route path="/shared" element={<SharedPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          </Suspense>
+        </main>
+
+        <button className="btn-primary fixed bottom-20 right-4 z-40 rounded-full! px-5! py-4! shadow-lg md:hidden" onClick={() => value.openEntry()} aria-label="Add entry"><Plus size={20} /></button>
+        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
+          {TABS.map(([to, Icon, label]) => (
+            <NavLink key={to} to={to} end className={({ isActive }) => `py-2 text-center text-[10px] font-medium ${isActive ? 'text-brand' : 'text-muted'}`}>
+              <Icon size={20} className="mx-auto mb-0.5" />{label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
-      <Footer />
-    </div>
+      {editor && <EntrySheet {...editor} onClose={close} />}
+      <Toaster theme={dark ? 'dark' : 'light'} position="top-center" richColors />
+    </DataContext.Provider>
   )
 }
 
-function App() {
-  return (
-    <Router>
-      <AppContent />
-    </Router>
-  )
-}
+export default function App() {
+  const [user, setUser] = useState(undefined)
 
-export default App
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null)).catch(() => setUser(null))
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (user === undefined) return <div className="grid min-h-screen place-items-center text-muted">Loading…</div>
+  if (!user) return <AuthPage />
+  return <BrowserRouter><Shell key={user.id} user={user} /></BrowserRouter>
+}

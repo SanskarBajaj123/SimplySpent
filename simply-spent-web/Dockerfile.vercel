@@ -1,0 +1,21 @@
+# Used by Vercel (container runtime) and locally:
+#   docker build -f Dockerfile.vercel -t simplyspent .
+# Configuration is read at run time, so no keys are baked into the image.
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=80
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+COPY server.js ./
+COPY api ./api
+COPY src/lib ./src/lib
+EXPOSE 80
+CMD ["node", "server.js"]

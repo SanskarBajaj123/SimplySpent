@@ -2,41 +2,19 @@
   "expo": {
     "name": "SimplySpent",
     "slug": "simply-spent",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#f8fafc"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.simplyspent.app"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#f8fafc",
-        "foregroundImage": "./assets/logo.png"
-      },
-      "package": "com.simplyspent.app",
-      "permissions": [
-        "INTERNET",
-        "ACCESS_NETWORK_STATE"
-      ]
-    },
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
     "scheme": "simplyspent",
-    "platforms": [
-      "android",
-      "ios"
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "7918be4a-cbf6-4cd2-ad62-4355cdccdd82"
-      }
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.simplyspent.app" },
+    "android": {
+      "adaptiveIcon": { "backgroundColor": "#f8fafc", "foregroundImage": "./assets/logo.png" },
+      "package": "com.simplyspent.app",
+      "permissions": ["INTERNET", "ACCESS_NETWORK_STATE"]
     },
-    "sdkVersion": "49.0.0"
+    "platforms": ["android", "ios"],
+    "extra": { "eas": { "projectId": "7918be4a-cbf6-4cd2-ad62-4355cdccdd82" } },
+    "owner": "sanskarbajaj123"
   }
 }
