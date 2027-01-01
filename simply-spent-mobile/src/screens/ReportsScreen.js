@@ -70,7 +70,7 @@ export default function ReportsScreen() {
         ))}
       </Card>
       {report
-        ? <T muted>{report.entries.length} entries · in {money(report.totals.income)} · out {money(report.totals.expense)} · closing {money(report.closing)}</T>
+        ? <T muted>{report.entries.length} {report.entries.length === 1 ? 'entry' : 'entries'} · in {money(report.totals.income)} · out {money(report.totals.expense)} · closing {money(report.closing)}</T>
         : <T color={t.bad}>{picked.length ? 'Enter a valid period.' : 'Pick at least one book.'}</T>}
       <Button title={busy ? 'Preparing…' : 'Create and share PDF'} onPress={create} disabled={!report || busy} />
     </Screen>

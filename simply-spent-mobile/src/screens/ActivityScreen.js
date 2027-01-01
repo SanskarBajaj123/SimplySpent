@@ -29,7 +29,7 @@ export default function ActivityScreen() {
           <Field placeholder="Search" value={search} onChangeText={setSearch} />
           <Chips options={[[null, 'All books'], ...books.map((b) => [b.id, b.name])]} value={bookId} onChange={setBookId} />
           <Chips options={PERIODS.map((p) => [p.value, p.label])} value={period} onChange={setPeriod} />
-          <T muted size={12}>{list.length} entries</T>
+          <T muted size={12}>{list.length} {list.length === 1 ? 'entry' : 'entries'}</T>
         </View>
       }
       ListEmptyComponent={<T muted>No entries match.</T>}
