@@ -12,6 +12,7 @@ const Row = ({ left, right }) => (
 
 // Vertical bars drawn with plain views; `series` is a list of [key, colour].
 function Columns({ data, series }) {
+  const t = useTheme()
   const max = Math.max(1, ...data.flatMap((d) => series.map(([key]) => Math.abs(d[key]))))
   return (
     <View>
