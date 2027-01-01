@@ -17,7 +17,7 @@ export default defineConfig({
         theme_color: '#0f6b4f',
         background_color: '#0f100f',
         display: 'standalone',
-        icons: [{ src: '/logo.png', sizes: 'any', type: 'image/png', purpose: 'any' }],
+        icons: [{ src: '/logo.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
         shortcuts: [{ name: 'Add entry', url: '/?add=1' }],
       },
       workbox: {

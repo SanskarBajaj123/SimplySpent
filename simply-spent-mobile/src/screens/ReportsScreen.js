@@ -3,7 +3,8 @@ import { Alert, Pressable } from 'react-native'
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
 import { File, Paths } from 'expo-file-system'
-import { Screen, Card, Chips, Button, Field, T, BOOK_TYPES, useData, useTheme } from '../ui'
+import { Screen, Card, Chips, Button, Field, T, useData, useTheme } from '../ui'
+import { BookIcon } from '../icons'
 import { money, today, addMonths, isDay, periodRange } from '../lib/core'
 import { buildReport, monthRange, REPORT_STYLES } from '../lib/report'
 import { reportHtml } from '../lib/reportHtml'
@@ -57,7 +58,7 @@ export default function ReportsScreen() {
         ) : null}
       </Card>
       <Card title="2. Books">
-        <Chips wrap options={data.books.map((b) => [b.id, `${BOOK_TYPES[b.type]} ${b.name}`])} value={picked}
+        <Chips wrap options={data.books.map((b) => [b.id, b.name, (color) => <BookIcon type={b.type} color={color} />])} value={picked}
           onChange={(id) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))} />
       </Card>
       <Card title="3. Style">

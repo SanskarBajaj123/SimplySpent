@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Alert, AppState, Linking, View } from 'react-native'
+import { Alert, AppState, Linking, Pressable, View } from 'react-native'
 import { Screen, Card, Chips, Button, Field, T, useData, useTheme } from '../ui'
 import { addCategory, removeCategory, saveBudget, telegramStatus, telegramCode, telegramUnlink } from '../lib/api'
 import { supabase, telegramBotName } from '../supabaseClient'
+import { X } from 'lucide-react-native'
+import { CategoryIcon } from '../icons'
 
 function Telegram() {
   const t = useTheme()
@@ -60,7 +62,6 @@ export default function SettingsScreen() {
   const { user, categories, budgets, refresh, toggleTheme } = useData()
   const [type, setType] = useState('EXPENSE')
   const [name, setName] = useState('')
-  const [icon, setIcon] = useState('')
 
   const run = async (work) => {
     try {
@@ -79,15 +80,15 @@ export default function SettingsScreen() {
         <Chips options={[['EXPENSE', 'Expense'], ['INCOME', 'Income']]} value={type} onChange={setType} />
         {categories.filter((c) => c.type === type).map((c) => (
           <View key={c.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <T style={{ flex: 1 }}>{c.icon} {c.name}</T>
+            <CategoryIcon name={c.name} size={16} color={t.muted} />
+            <T style={{ flex: 1 }}>{c.name}</T>
             {type === 'EXPENSE' ? <Budget category={c.name} budget={budgets.find((b) => b.category === c.name)} /> : null}
-            <T color={t.muted} size={18} onPress={() => Alert.alert(`Remove ${c.name}?`, 'Existing entries keep it.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => run(() => removeCategory(supabase, c.id)) }])}>✕</T>
+            <Pressable accessibilityLabel={`Remove ${c.name}`} hitSlop={10} onPress={() => Alert.alert(`Remove ${c.name}?`, 'Existing entries keep it.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Remove', style: 'destructive', onPress: () => run(() => removeCategory(supabase, c.id)) }])}><X size={18} color={t.muted} /></Pressable>
           </View>
         ))}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Field placeholder="🏷️" value={icon} onChangeText={setIcon} maxLength={4} style={{ width: 60 }} />
           <View style={{ flex: 1 }}><Field placeholder="New category" value={name} onChangeText={setName} maxLength={40} /></View>
-          <Button title="Add" kind="soft" disabled={!name.trim()} onPress={() => run(async () => { await addCategory(supabase, user.id, name, type, icon); setName(''); setIcon('') })} />
+          <Button title="Add" kind="soft" disabled={!name.trim()} onPress={() => run(async () => { await addCategory(supabase, user.id, name, type); setName('') })} />
         </View>
       </Card>
       <Button title={t.dark ? 'Light mode' : 'Dark mode'} kind="soft" onPress={toggleTheme} />

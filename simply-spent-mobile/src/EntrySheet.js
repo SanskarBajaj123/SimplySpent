@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Alert, Pressable, View } from 'react-native'
-import { Sheet, T, Button, Chips, Field, BOOK_TYPES, useData, useTheme } from './ui'
+import { Sheet, T, Button, Chips, Field, useData, useTheme } from './ui'
+import { CategoryIcon, BookIcon } from './icons'
 import { saveEntry, deleteEntry } from './lib/api'
 import { today, addDays, isDay } from './lib/core'
 import { supabase } from './supabaseClient'
@@ -27,8 +28,8 @@ export default function EntrySheet({ entry, bookId, onClose }) {
   const [busy, setBusy] = useState(false)
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
   const transfer = form.type === 'TRANSFER'
-  const bookOptions = active.map((b) => [b.id, `${BOOK_TYPES[b.type]} ${b.name}`])
-  const categoryOptions = categories.filter((c) => c.type === form.type).map((c) => [c.name, `${c.icon} ${c.name}`])
+  const bookOptions = active.map((b) => [b.id, b.name, (color) => <BookIcon type={b.type} color={color} />])
+  const categoryOptions = categories.filter((c) => c.type === form.type).map((c) => [c.name, c.name, (color) => <CategoryIcon name={c.name} size={15} color={color} />])
   if (entry?.category && entry.type === form.type && !categoryOptions.some(([n]) => n === entry.category)) categoryOptions.push([entry.category, entry.category])
 
   const press = (key) => {

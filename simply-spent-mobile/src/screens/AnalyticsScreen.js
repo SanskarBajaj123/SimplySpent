@@ -19,7 +19,7 @@ function Columns({ data, series }) {
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 4 }}>
         {data.map((d) => (
           <View key={d.month} style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2 }}>
-            {series.map(([key, color]) => <View key={key} style={{ width: `${70 / series.length}%`, height: Math.max(2, (Math.abs(d[key]) / max) * 125), backgroundColor: d[key] < 0 ? '#f43f5e' : color, borderRadius: 3 }} />)}
+            {series.map(([key, color]) => <View key={key} style={{ width: `${70 / series.length}%`, height: Math.max(2, (Math.abs(d[key]) / max) * 125), backgroundColor: d[key] < 0 ? t.bad : color, borderRadius: 3 }} />)}
           </View>
         ))}
       </View>
@@ -69,11 +69,11 @@ export default function AnalyticsScreen() {
       </Card>
 
       <Card title="Money in and out, 6 months">
-        <Columns data={monthlySeries(scoped, 6)} series={[['income', '#10b981'], ['expense', '#f43f5e']]} />
+        <Columns data={monthlySeries(scoped, 6)} series={[['income', t.brand], ['expense', t.muted]]} />
       </Card>
 
       <Card title="Balance over 12 months">
-        <Columns data={balanceHistory(data, bookId, 12)} series={[['balance', '#6366f1']]} />
+        <Columns data={balanceHistory(data, bookId, 12)} series={[['balance', t.brand]]} />
       </Card>
 
       <Card title="Budgets this month">

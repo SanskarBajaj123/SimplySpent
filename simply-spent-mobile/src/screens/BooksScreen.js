@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Alert, Pressable, View } from 'react-native'
 import { Screen, Card, Chips, Button, Field, Sheet, T, COLORS, BOOK_TYPES, useData, useTheme } from '../ui'
+import { BookIcon } from '../icons'
 import { money, today, dayLabel, isDay } from '../lib/core'
 import { saveBook, archiveBook, removeBook, setDefaultBook, reconcile, undoReconciliation } from '../lib/api'
 import { supabase } from '../supabaseClient'
@@ -39,7 +40,7 @@ function BookSheet({ book, onClose }) {
   return (
     <Sheet title={book ? 'Edit book' : 'New book'} onClose={onClose}>
       <Field label="Name" placeholder="SBI, HDFC, Cash…" value={form.name} onChangeText={(name) => setForm({ ...form, name })} maxLength={40} />
-      <Chips wrap options={Object.entries(BOOK_TYPES).map(([v, icon]) => [v, `${icon} ${v}`])} value={form.type} onChange={(type) => setForm({ ...form, type })} />
+      <Chips wrap options={BOOK_TYPES.map((v) => [v, v, (color) => <BookIcon type={v} color={color} />])} value={form.type} onChange={(type) => setForm({ ...form, type })} />
       <Field label="Opening balance (before your first entry)" placeholder="0" value={form.opening} onChangeText={(opening) => setForm({ ...form, opening })} keyboardType="numbers-and-punctuation" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {COLORS.map((c) => <Pressable key={c} accessibilityLabel={`Colour ${c}`} onPress={() => setForm({ ...form, color: c })} style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c, borderWidth: form.color === c ? 3 : 0, borderColor: t.text }} />)}
@@ -110,9 +111,9 @@ export default function BooksScreen({ navigation }) {
       <Button title="+ New book" onPress={() => setEditing(null)} />
       {books.map((b) => (
         <Card key={b.id} style={{ borderTopColor: b.color, borderTopWidth: 4, opacity: b.archived_at ? 0.6 : 1 }}>
-          <T bold>{BOOK_TYPES[b.type]} {b.name}{b.is_default ? '  · default' : b.archived_at ? '  · archived' : ''}</T>
+          <T bold>{b.name}{b.is_default ? '  · default' : b.archived_at ? '  · archived' : ''}</T>
           <T bold size={24} color={b.balance < 0 ? t.bad : t.text}>{money(b.balance)}</T>
-          <T muted size={12}>{b.entry_count} entries · Telegram @{b.code}</T>
+          <T muted size={12}>{b.entry_count} {b.entry_count === 1 ? 'entry' : 'entries'} · Telegram @{b.code}</T>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Reconcile" kind="soft" onPress={() => setChecking(b.id)} />
             <Button title="Edit" kind="soft" onPress={() => setEditing(b)} />

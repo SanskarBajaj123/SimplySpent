@@ -1,18 +1,20 @@
 import { createContext, useContext } from 'react'
 import { Modal, Pressable, ScrollView, RefreshControl, Text, TextInput, View, KeyboardAvoidingView, Platform } from 'react-native'
+import { X } from 'lucide-react-native'
 import { money, dayLabel } from './lib/core'
+import { CategoryIcon, BookIcon } from './icons'
 
 export const THEMES = {
-  light: { dark: false, bg: '#f4f5fa', card: '#ffffff', soft: '#eeeff6', line: '#e3e5ee', text: '#161823', muted: '#64697d', brand: '#4f46e5', good: '#057a55', bad: '#c81e3c' },
-  dark: { dark: true, bg: '#0b0c12', card: '#151721', soft: '#1f222f', line: '#2b2f3f', text: '#ecedf5', muted: '#969bb0', brand: '#8178ff', good: '#34d399', bad: '#fb7185' },
+  light: { dark: false, bg: '#f7f7f5', card: '#ffffff', soft: '#efefec', line: '#e4e4df', text: '#171716', muted: '#64645f', brand: '#0f6b4f', onBrand: '#ffffff', good: '#0f7a52', bad: '#b42318' },
+  dark: { dark: true, bg: '#0f100f', card: '#171917', soft: '#222522', line: '#2a2e2a', text: '#ededea', muted: '#9a9e98', brand: '#3fbf8f', onBrand: '#06130e', good: '#4cc38a', bad: '#f97066' },
 }
 export const ThemeContext = createContext(THEMES.light)
 export const useTheme = () => useContext(ThemeContext)
 export const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
 
-export const COLORS = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#64748b']
-export const BOOK_TYPES = { bank: '🏦', cash: '💵', card: '💳', wallet: '👛' }
+export const COLORS = ['#2f7d62', '#3b6ea8', '#b7791f', '#a8503c', '#6d5a9e', '#4f8a8b', '#8a6d3b', '#7a7f78']
+export const BOOK_TYPES = ['bank', 'cash', 'card', 'wallet']
 
 export function T({ style, muted, bold, size = 14, color, ...props }) {
   const t = useTheme()
@@ -33,7 +35,7 @@ export function Screen({ children }) {
 export function Card({ title, children, style }) {
   const t = useTheme()
   return (
-    <View style={[{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: 18, padding: 16, gap: 10 }, style]}>
+    <View style={[{ backgroundColor: t.card, borderColor: t.line, borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 }, style]}>
       {title ? <T bold size={16}>{title}</T> : null}
       {children}
     </View>
@@ -43,27 +45,28 @@ export function Card({ title, children, style }) {
 export function Button({ title, onPress, kind = 'primary', disabled, style }) {
   const t = useTheme()
   const background = kind === 'primary' ? t.brand : t.soft
-  const color = kind === 'primary' ? '#fff' : kind === 'danger' ? t.bad : t.text
+  const color = kind === 'primary' ? t.onBrand : kind === 'danger' ? t.bad : t.text
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
-      style={({ pressed }) => [{ backgroundColor: background, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}>
+      style={({ pressed }) => [{ backgroundColor: background, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}>
       <Text style={{ color, fontWeight: '700' }}>{title}</Text>
     </Pressable>
   )
 }
 
-export function Chip({ title, on, onPress }) {
+export function Chip({ title, icon, on, onPress }) {
   const t = useTheme()
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: on }} onPress={onPress}
-      style={{ borderRadius: 999, borderWidth: 1, borderColor: on ? t.brand : t.line, backgroundColor: on ? t.brand : 'transparent', paddingHorizontal: 14, paddingVertical: 8 }}>
-      <Text style={{ color: on ? '#fff' : t.muted, fontWeight: '600' }}>{title}</Text>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 10, borderWidth: 1, borderColor: on ? t.text : t.line, backgroundColor: on ? t.text : t.card, paddingHorizontal: 12, paddingVertical: 8 }}>
+      {icon?.(on ? t.bg : t.muted)}
+      <Text style={{ color: on ? t.bg : t.muted, fontWeight: '600' }}>{title}</Text>
     </Pressable>
   )
 }
 
 export function Chips({ options, value, onChange, wrap }) {
-  const chips = options.map(([v, label]) => <Chip key={String(v)} title={label} on={Array.isArray(value) ? value.includes(v) : value === v} onPress={() => onChange(v)} />)
+  const chips = options.map(([v, label, icon]) => <Chip key={String(v)} title={label} icon={icon} on={Array.isArray(value) ? value.includes(v) : value === v} onPress={() => onChange(v)} />)
   if (wrap) return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{chips}</View>
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 8 }}>{chips}</ScrollView>
 }
@@ -87,7 +90,7 @@ export function Sheet({ title, onClose, children }) {
         <View style={{ maxHeight: '92%', backgroundColor: t.card, borderTopLeftRadius: 24, borderTopRightRadius: 24 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16 }}>
             <T bold size={18}>{title}</T>
-            <Button title="✕" kind="soft" onPress={onClose} style={{ paddingVertical: 6 }} />
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} hitSlop={10}><X size={20} color={t.muted} /></Pressable>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 36, gap: 14 }}>{children}</ScrollView>
         </View>
@@ -113,14 +116,13 @@ export function Amount({ entry }) {
 
 export function EntryRow({ entry, onPress }) {
   const t = useTheme()
-  const { books, categories } = useData()
+  const { books } = useData()
   const name = (id) => books.find((b) => b.id === id)?.name || '—'
   const transfer = entry.kind === 'transfer'
-  const icon = transfer ? '🔄' : categories.find((c) => c.name === entry.category && c.type === entry.type)?.icon || '🏷️'
   return (
     <Pressable onPress={onPress && (() => onPress(entry))} disabled={!onPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: t.card, borderWidth: 1, borderColor: t.line }}>
-      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 18 }}>{icon}</Text></View>
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: t.soft, alignItems: 'center', justifyContent: 'center' }}><CategoryIcon name={entry.category} transfer={transfer} color={t.muted} /></View>
       <View style={{ flex: 1 }}>
         <T bold numberOfLines={1}>{transfer ? `${name(entry.from_book_id)} → ${name(entry.to_book_id)}` : entry.category}</T>
         <T muted size={12} numberOfLines={1}>{[dayLabel(entry.day), transfer ? 'Transfer' : entry.owner || name(entry.book_id), entry.notes].filter(Boolean).join(' · ')}</T>

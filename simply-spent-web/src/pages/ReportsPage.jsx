@@ -88,7 +88,7 @@ export default function ReportsPage() {
       <section className="card flex flex-wrap items-center justify-between gap-4">
         {report ? (
           <p className="text-sm text-muted">
-            {report.entries.length} entries · in <b className="text-good">{money(report.totals.income)}</b> · out <b className="text-bad">{money(report.totals.expense)}</b> · closing <b className="text-text">{money(report.closing)}</b>
+            {report.entries.length} {report.entries.length === 1 ? 'entry' : 'entries'} · in <b className="text-good">{money(report.totals.income)}</b> · out <b className="text-bad">{money(report.totals.expense)}</b> · closing <b className="text-text">{money(report.closing)}</b>
           </p>
         ) : <p className="text-sm text-bad">{picked.length ? 'Pick a valid period.' : 'Pick at least one book.'}</p>}
         <button className="btn-primary" disabled={!report || busy} onClick={download}><Download size={16} /> {busy ? 'Preparing…' : 'Download PDF'}</button>

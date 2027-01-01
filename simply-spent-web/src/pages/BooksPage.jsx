@@ -134,7 +134,7 @@ export default function BooksPage() {
               <span className="text-xs text-muted">{b.archived_at ? 'Archived' : b.is_default ? 'Default' : ''}</span>
             </div>
             <p className={`mt-2 text-2xl font-bold tabular-nums ${b.balance < 0 ? 'text-bad' : ''}`}>{money(b.balance)}</p>
-            <p className="text-xs text-muted">{b.entry_count} entries · Telegram @{b.code}</p>
+            <p className="text-xs text-muted">{b.entry_count} {b.entry_count === 1 ? 'entry' : 'entries'} · Telegram @{b.code}</p>
             <div className="mt-4 flex gap-2">
               <button className="btn-soft py-1.5!" onClick={() => setChecking(b.id)}>Reconcile</button>
               <Link className="btn-soft py-1.5!" to={`/activity?book=${b.id}`}>Entries</Link>

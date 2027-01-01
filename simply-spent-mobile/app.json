@@ -9,7 +9,7 @@
     "scheme": "simplyspent",
     "ios": { "supportsTablet": true, "bundleIdentifier": "com.simplyspent.app" },
     "android": {
-      "adaptiveIcon": { "backgroundColor": "#f8fafc", "foregroundImage": "./assets/logo.png" },
+      "adaptiveIcon": { "backgroundColor": "#0f6b4f", "foregroundImage": "./assets/logo.png" },
       "package": "com.simplyspent.app",
       "permissions": ["INTERNET", "ACCESS_NETWORK_STATE"]
     },

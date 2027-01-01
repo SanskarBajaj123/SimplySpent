@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Alert, Pressable, ScrollView, View } from 'react-native'
-import { Screen, Card, Button, Field, EntryRow, T, BOOK_TYPES, useData, useTheme } from '../ui'
+import { Screen, Card, Button, Field, EntryRow, T, useData, useTheme } from '../ui'
+import { BookIcon } from '../icons'
 import { money, totals, periodRange, entries, forecast, budgetProgress, today } from '../lib/core'
 import { parseEntry } from '../lib/parser'
 import { saveEntry } from '../lib/api'
@@ -53,23 +54,23 @@ export default function HomeScreen({ navigation }) {
   return (
     <Screen>
       <QuickAdd />
-      <View style={{ backgroundColor: '#4f46e5', borderRadius: 24, padding: 20, gap: 14 }}>
+      <Card style={{ gap: 16 }}>
         <View>
-          <T color="#c7d2fe">{bookId ? books.find((b) => b.id === bookId)?.name : 'Total across all books'}</T>
-          <T bold size={34} color="#fff">{money(total)}</T>
+          <T muted>{bookId ? books.find((b) => b.id === bookId)?.name : 'Total across all books'}</T>
+          <T bold size={34} color={total < 0 ? t.bad : t.text}>{money(total)}</T>
         </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderColor: t.line, paddingTop: 12 }}>
           {[['In this month', month.income], ['Out this month', month.expense], ['Forecast', forecast(scoped).projected]].map(([label, value]) => (
-            <View key={label}><T size={12} color="#c7d2fe">{label}</T><T bold color="#fff">{money(value)}</T></View>
+            <View key={label}><T size={12} muted>{label}</T><T bold>{money(value)}</T></View>
           ))}
         </View>
-      </View>
+      </Card>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {books.filter((b) => !b.archived_at).map((b) => (
           <Pressable key={b.id} onPress={() => setBookId(bookId === b.id ? null : b.id)}>
-            <Card style={{ minWidth: 140, borderColor: bookId === b.id ? t.brand : t.line, borderTopColor: b.color, borderTopWidth: 4 }}>
-              <T muted>{BOOK_TYPES[b.type]} {b.name}</T>
+            <Card style={{ minWidth: 140, borderColor: bookId === b.id ? t.brand : t.line }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><BookIcon type={b.type} color={t.muted} /><T muted>{b.name}</T></View>
               <T bold size={20} color={b.balance < 0 ? t.bad : t.text}>{money(b.balance)}</T>
             </Card>
           </Pressable>

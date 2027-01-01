@@ -84,7 +84,7 @@ function Main({ user, theme, toggleTheme }) {
       </NavigationContainer>
       <Pressable accessibilityLabel="Add entry" onPress={() => value.openEntry()}
         style={{ position: 'absolute', right: 18, bottom: insets.bottom + 68, width: 58, height: 58, borderRadius: 29, backgroundColor: theme.brand, alignItems: 'center', justifyContent: 'center', elevation: 6 }}>
-        <Ionicons name="add" size={32} color="#fff" />
+        <Ionicons name="add" size={32} color={theme.onBrand} />
       </Pressable>
       {editor ? <EntrySheet {...editor} onClose={() => setEditor(null)} /> : null}
     </DataContext.Provider>
