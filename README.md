@@ -1,5 +1,7 @@
 # SimplySpent - Smart Financial Tracking App
 
+**[View the animated product brochure](https://claude.ai/artifact/Kit94LmbMaaDhBxPTaUnbj)** : what SimplySpent does today and what could come next. [Open the web app](https://simply-spent-dusky.vercel.app)
+
 A complete, full-stack expense tracker application with web and mobile support, built with React, React Native, and Supabase. Track your finances with ease across all platforms.
 
 ## 🚀 Features
